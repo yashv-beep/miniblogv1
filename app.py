@@ -1,27 +1,21 @@
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
+import os
 
 app = Flask(__name__, template_folder="templates")
 
 DB_NAME = "/tmp/blog.db"
 
 def get_db():
-    return sqlite3.connect(DB_NAME)
-
-def init_db():
-    conn = get_db()
-    c = conn.cursor()
-    c.execute('''
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute('''
         CREATE TABLE IF NOT EXISTS posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT,
             content TEXT
         )
     ''')
-    conn.commit()
-    conn.close()
-
-init_db()
+    return conn
 
 @app.route("/")
 def index():
@@ -35,14 +29,17 @@ def index():
 @app.route("/create", methods=["GET", "POST"])
 def create():
     if request.method == "POST":
-        title = request.form["title"]
-        content = request.form["content"]
+        title = request.form.get("title")
+        content = request.form.get("content")
+
         conn = get_db()
         c = conn.cursor()
         c.execute("INSERT INTO posts (title, content) VALUES (?, ?)", (title, content))
         conn.commit()
         conn.close()
+
         return redirect(url_for("index"))
+
     return render_template("create.html")
 
 @app.route("/delete/<int:id>")
@@ -54,5 +51,5 @@ def delete(id):
     conn.close()
     return redirect(url_for("index"))
 
-# Important for Vercel
+# 🔥 THIS LINE IS MUST
 application = app

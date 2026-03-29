@@ -1,0 +1,10 @@
+<h1>Mini Blog</h1>
+<a href="/create">Create Post</a>
+<ul>
+{% for post in posts %}
+<li>
+<strong>{{post[1]}}</strong>
+<a href="/delete/{{post[0]}}">Delete</a>
+</li>
+{% endfor %}
+</ul>
